@@ -8,34 +8,42 @@
   <link rel="stylesheet" href="../css/app.css">
   <script src="../java/dados.js" defer></script>
   <script src="../java/conta-api.js" defer></script>
+  <script src="../java/navegacao.js" defer></script>
   <script src="../java/app.js" defer></script>
   <script src="../java/insumos.js" defer></script>
 </head>
 <body data-page="fertilizantes">
   <a class="skip-link" href="#main">Pular para o conteúdo</a>
-  <div class="app-shell">
+  <div id="app-shell" class="app-shell">
     <header id="header" class="sidebar">
-      <a href="home.html" class="brand"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+      <div class="sidebar-brand-row">
+        <a href="home.html" class="brand" aria-label="Safra Viva — visão geral"><span class="brand-icon" aria-hidden="true">SV</span><span class="brand-name">Safra Viva</span></a>
+        <button type="button" id="sidebar-close" class="sidebar-close" aria-label="Fechar menu" hidden><span aria-hidden="true">×</span></button>
+      </div>
       <nav id="nav" aria-label="Navegação principal"><div class="nav-group-label">Painel</div>
-<a href="home.html"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">Visão geral</span></a>
+<a href="home.html" title="Visão geral"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">Visão geral</span></a>
 <div class="nav-group-label">Gestão agrícola</div>
-<a href="cadastro.html"><span class="nav-icon" aria-hidden="true">+</span><span class="nav-label">Cadastro de safra</span></a>
-<a href="producao.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Produção</span></a>
-<a href="cronograma.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Cronograma</span></a>
+<a href="cadastro.html" title="Cadastro de safra"><span class="nav-icon" aria-hidden="true">+</span><span class="nav-label">Cadastro de safra</span></a>
+<a href="producao.html" title="Produção"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Produção</span></a>
+<a href="cronograma.html" title="Cronograma"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Cronograma</span></a>
 <div class="nav-group-label">Insumos</div>
-<a href="pragas.html"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Defensivos e pragas</span></a>
-<a href="fertilizantes.html" class="ativo" aria-current="page"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Fertilizantes</span></a>
+<a href="pragas.html" title="Defensivos e pragas"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Defensivos e pragas</span></a>
+<a href="fertilizantes.html" class="ativo" aria-current="page" title="Fertilizantes"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Fertilizantes</span></a>
 <div class="nav-group-label">Financeiro</div>
-<a href="custos.html"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Custos</span></a>
-<a href="ganho.html"><span class="nav-icon" aria-hidden="true">↗</span><span class="nav-label">Ganho futuro</span></a>
+<a href="custos.html" title="Custos"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Custos</span></a>
+<a href="ganho.html" title="Ganho futuro"><span class="nav-icon" aria-hidden="true">↗</span><span class="nav-label">Ganho futuro</span></a>
 <div class="nav-group-label">Operações</div>
-<a href="maquinario.html"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Maquinário</span></a>
-<a href="fornecedores.html"><span class="nav-icon" aria-hidden="true">○</span><span class="nav-label">Fornecedores</span></a></nav>
-      <div class="sidebar-footer"><a href="fazendas.html" class="farms-back">← Minhas fazendas</a><p id="conta-nome"></p></div>
+<a href="maquinario.html" title="Maquinário"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Maquinário</span></a>
+<a href="fornecedores.html" title="Fornecedores"><span class="nav-icon" aria-hidden="true">○</span><span class="nav-label">Fornecedores</span></a></nav>
+      <div class="sidebar-footer"><a href="fazendas.html" class="farms-back" title="Minhas fazendas"><span aria-hidden="true">←</span> <span class="nav-label">Minhas fazendas</span></a><p id="conta-nome"></p></div>
     </header>
-    <div class="workspace">
+    <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true" hidden></div>
+    <div id="workspace" class="workspace">
       <div class="topbar">
-        <div class="topbar-context">Insumos <span aria-hidden="true"> / </span> Fertilizantes</div>
+        <div class="topbar-leading">
+          <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-controls="header" aria-expanded="true" aria-label="Recolher menu lateral" title="Recolher menu lateral" hidden><span class="menu-glyph" aria-hidden="true"></span></button>
+          <div class="topbar-context">Insumos <span aria-hidden="true"> / </span> Fertilizantes</div>
+        </div>
         <div class="farm-topbar-actions">
           <label for="farm-switch" class="sr-only">Fazenda selecionada</label>
           <select id="farm-switch" class="campo farm-switch" aria-label="Alterar fazenda" disabled><option>Carregando fazendas…</option></select>

@@ -12,21 +12,20 @@
 <body data-auth="login" class="auth-body">
   <main class="auth-layout">
     <section class="auth-side">
-      <a class="brand auth-brand" href="/"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+      <a class="brand auth-brand" href="/"><span class="brand-icon auth-brand-mark" aria-hidden="true"><span></span></span><span>Safra Viva</span></a>
       <div class="auth-intro">
-        <p class="eyebrow">Gestão agrícola</p>
-        <h1>Uma visão completa de cada propriedade.</h1>
-        <p>Acompanhe suas safras, insumos, investimentos e equipamentos em um só lugar.</p>
+        <h1>Cultive uma gestão mais simples.</h1>
+        <p>Planeje as safras, acompanhe os custos e organize suas propriedades em um só lugar.</p>
       </div>
-      <div class="auth-art" aria-hidden="true"></div>
+      <div class="auth-art" aria-hidden="true"><div class="auth-field-lines"></div><div class="auth-field-horizon"></div></div>
     </section>
     <section class="auth-panel">
       <div class="auth-form-wrap">
-        <h2>Entre na sua conta</h2>
-        <p class="muted">Acesse suas fazendas e continue gerenciando a produção.</p>
+        <h2>Bem-vindo de volta</h2>
+        <p class="muted">Entre na sua conta para acessar suas fazendas.</p>
         <form id="auth-form" class="auth-form">
-          <div class="field"><label for="email">E-mail</label><input class="campo" id="email" type="email" maxlength="254" autocomplete="email" required placeholder="seu@email.com"></div>
-          <div class="field"><label for="senha">Senha</label><div class="password-field"><input class="campo" id="senha" type="password" maxlength="128" autocomplete="current-password" required placeholder="Sua senha"><button type="button" id="mostrar-senha" class="password-toggle" aria-pressed="false">Mostrar</button></div></div>
+          <div class="field"><label for="email">E-mail</label><input class="campo" id="email" name="email" type="email" maxlength="254" autocomplete="email" required placeholder="seu@email.com"></div>
+          <div class="field"><label for="senha">Senha</label><div class="password-field"><input class="campo" id="senha" name="senha" type="password" maxlength="128" autocomplete="current-password" required placeholder="Sua senha"><button type="button" id="mostrar-senha" class="password-toggle" aria-pressed="false">Mostrar</button></div></div>
           <div id="auth-msg" class="msg msg-erro" role="alert" hidden></div>
           <button id="auth-submit" class="botao" type="submit">Entrar</button>
         </form>

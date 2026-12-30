@@ -15,6 +15,7 @@ O frontend continua em **HTML, CSS e JavaScript puro**, sem necessidade de Node.
 | `java/dados.js` | Modelos de exemplo, funções de cálculo e formatação, estado em memória. |
 | `java/conta-api.js` | Cliente HTTP compartilhado, cabeçalho de proteção, cookie da sessão e logout. |
 | `java/autenticacao.js` | Formulários de login e cadastro, validação de confirmação de senha e feedback. |
+| `java/navegacao.js` | Menu lateral recolhível, preferência visual local e navegação móvel com gerenciamento de foco. |
 | `java/fazendas.js` | Lista de fazendas do usuário, criação de propriedade e navegação. |
 | `java/app.js` | Contexto explícito da fazenda, carregamento da API, revisão, seletor de propriedades e utilitários. |
 | `java/home.js` | Indicadores da fazenda, alertas de estoque/revisão e gerenciamento dos dados. |
@@ -91,4 +92,4 @@ Em Node.js 18 ou superior:
 node --test tests/frontend.test.js
 ```
 
-A suíte de quatro testes verifica cálculos, ciclo curto, escape de HTML, execução dos scripts dos dez módulos agrícolas em DOM simulado, operações sobre a API real e SQLite temporário, revisão concorrente, autenticação, cadastro de fazendas e isolamento entre propriedades. Não instala dependências. O navegador Chromium não estava disponível no ambiente de desenvolvimento, portanto esses testes não equivalem a uma verificação visual ou a todos os comportamentos nativos dos controles de navegador. A inspeção manual em desktop e celular permanece recomendada.
+A suíte de seis testes verifica cálculos, ciclo curto, escape de HTML, execução dos scripts dos dez módulos agrícolas em DOM simulado, operações sobre a API real e SQLite temporário, revisão concorrente, autenticação, cadastro de fazendas, isolamento entre propriedades e os estados do menu lateral no desktop e no celular. Não instala dependências. O navegador Chromium não estava disponível no ambiente de desenvolvimento, portanto esses testes não equivalem a uma verificação visual ou a todos os comportamentos nativos dos controles de navegador. A inspeção manual em desktop e celular permanece recomendada.

@@ -31,6 +31,12 @@ Não abra o HTML diretamente nem execute somente o Live Server: o aplicativo dep
 - Banco relacional único, com 12 tabelas, chaves compostas e vínculos por proprietário.
 - Importação explícita e opcional do banco da versão 2.0, sem sobrescrever o arquivo antigo.
 
+## Interface e menu lateral
+
+- Login e cadastro com visual verde natural e branco, responsivos e sem frameworks.
+- No computador, clique no botão de menu no cabeçalho para recolher ou expandir a barra lateral; a preferência é lembrada no navegador.
+- No celular, o menu abre pela esquerda e fecha pelo botão, pelo fundo ou pela tecla Escape.
+
 ## Módulos agrícolas preservados
 
 Visão geral, cadastro de safra, produção, cronograma, defensivos/pragas, fertilizantes, custos, ganho futuro, maquinário e fornecedores.

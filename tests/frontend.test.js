@@ -239,3 +239,94 @@ test('telas de criação de conta, login e cadastro de fazendas usam a API real'
   e.get('auth-form').trigger('submit');await aguardar(()=>destino.endsWith('fazendas.html'));
   assert.equal((await (await fetchCookie('/api/me')).json()).user.nome,'Pedro Teste');
 });
+
+/* Interface do menu isolada da API: o DOM real continua usando os mesmos
+   eventos, atributos ARIA, preferência local e regras de foco. */
+function ambienteMenu(inicialMobile=false,preferencia=null){
+  let foco=null;
+  const saved=new Map(preferencia===null?[]:[['safraviva:sidebar-collapsed',preferencia]]);
+  const classes=()=>{const set=new Set();return{add:v=>set.add(v),contains:v=>set.has(v),
+    toggle(v,ok){if(ok)set.add(v);else set.delete(v);}};};
+  function element(id){
+    const el=new Elemento(id);const attrs=new Map();
+    el.classList=classes();el.inert=false;
+    el.setAttribute=(key,value)=>attrs.set(key,String(value));
+    el.getAttribute=key=>attrs.get(key)||null;
+    el.removeAttribute=key=>attrs.delete(key);
+    el.focus=()=>{foco=el;};
+    return el;
+  }
+  const ids=['app-shell','header','workspace','sidebar-toggle','sidebar-close','sidebar-backdrop'];
+  const elements=Object.fromEntries(ids.map(id=>[id,element(id)]));
+  const {header,workspace}=elements;
+  const link=element('link');const lastLink=element('last-link');
+  header.querySelectorAll=()=>[link,elements['sidebar-close'],lastLink];
+  header.contains=e=>[link,lastLink,elements['sidebar-close']].includes(e);
+  const listeners={};
+  const doc={body:{classList:classes()},getElementById:id=>elements[id],
+    get activeElement(){return foco;},
+    addEventListener(event,fn){listeners[event]=fn;}};
+  let resize;
+  const media={matches:inicialMobile,addEventListener(event,fn){resize=fn;}};
+  const scope=vm.createContext({document:doc,window:{matchMedia:()=>media},
+    localStorage:{getItem:k=>saved.get(k)||null,setItem:(k,v)=>saved.set(k,v)}});
+  vm.runInContext(fs.readFileSync(path.join(raiz,'java/navegacao.js'),'utf8'),scope);
+  listeners.DOMContentLoaded();
+  return {elements,doc,saved,media,link,lastLink,workspace,header,
+    resize(mobile){media.matches=mobile;resize();},
+    key(key,shiftKey=false){let prevented=false;listeners.keydown({key,shiftKey,preventDefault(){prevented=true;}});return prevented;}};
+}
+
+test('menu desktop recolhe, expande, mantém os links ativos e salva a preferência',()=>{
+  const e=ambienteMenu();
+  const toggle=e.elements['sidebar-toggle'],shell=e.elements['app-shell'];
+  assert.equal(toggle.hidden,false);
+  assert.equal(toggle.getAttribute('aria-expanded'),'true');
+  toggle.trigger('click');
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(shell.classList.contains('sidebar-collapsed'),true);
+  assert.equal(e.saved.get('safraviva:sidebar-collapsed'),'true');
+  assert.equal(e.header.inert,false);
+  assert.equal(e.workspace.inert,false);
+  const reload=ambienteMenu(false,'true');
+  assert.equal(reload.elements['sidebar-toggle'].getAttribute('aria-expanded'),'false');
+  reload.elements['sidebar-toggle'].trigger('click');
+  assert.equal(reload.elements['sidebar-toggle'].getAttribute('aria-expanded'),'true');
+  assert.equal(reload.saved.get('safraviva:sidebar-collapsed'),'false');
+});
+
+test('menu móvel fecha por Escape, fundo e botão; contém o foco e preserva preferência do desktop',()=>{
+  const e=ambienteMenu(true,'true');
+  const toggle=e.elements['sidebar-toggle'],close=e.elements['sidebar-close'],backdrop=e.elements['sidebar-backdrop'];
+  assert.equal(e.header.inert,true);
+  assert.equal(e.workspace.inert,false);
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  toggle.trigger('click');
+  assert.equal(e.header.inert,false);
+  assert.equal(e.workspace.inert,true);
+  assert.equal(e.doc.activeElement,close);
+  assert.equal(e.header.getAttribute('aria-modal'),'true');
+  assert.equal(backdrop.hidden,false);
+  e.lastLink.focus();
+  assert.equal(e.key('Tab'),true);
+  assert.equal(e.doc.activeElement,e.link);
+  assert.equal(e.key('Tab',true),true);
+  assert.equal(e.doc.activeElement,e.lastLink);
+  assert.equal(e.key('Escape'),true);
+  assert.equal(e.doc.activeElement,toggle);
+  assert.equal(e.header.inert,true);
+  assert.equal(e.workspace.inert,false);
+  assert.equal(e.header.getAttribute('aria-modal'),null);
+  toggle.trigger('click');backdrop.trigger('click');
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  toggle.trigger('click');close.trigger('click');
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  toggle.trigger('click');e.resize(false);
+  assert.equal(e.doc.activeElement,toggle);
+  assert.equal(e.header.inert,false);
+  assert.equal(e.workspace.inert,false);
+  assert.equal(toggle.getAttribute('aria-expanded'),'false');
+  assert.equal(e.saved.get('safraviva:sidebar-collapsed'),'true');
+  e.resize(true);assert.equal(e.header.inert,true);
+  assert.equal(backdrop.hidden,true);
+});

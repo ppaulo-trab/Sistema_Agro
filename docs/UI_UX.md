@@ -8,7 +8,7 @@ Transformar o protótipo acadêmico em um painel de gestão agrícola consistent
 
 | Antes | Depois |
 |---|---|
-| Navegação horizontal extensa e banner repetido em quase todas as telas | Menu lateral persistente no desktop, com página atual destacada; menu horizontal rolável no celular |
+| Navegação horizontal extensa e banner repetido em quase todas as telas | Menu lateral recolhível no desktop, com página atual destacada; gaveta lateral no celular |
 | Dez folhas CSS quase iguais | Uma folha compartilhada, `css/app.css`, que centraliza os componentes e regras responsivas |
 | Conteúdo com hierarquia relativamente plana | Títulos, seções, indicadores e ações principais diferenciados por hierarquia visual |
 | Formulários lineares com campos repetidamente separados | Grupos de campos relacionados e colunas responsivas, respeitando labels e campos obrigatórios |
@@ -38,7 +38,7 @@ Transformar o protótipo acadêmico em um painel de gestão agrícola consistent
 
 ## Acessibilidade e responsividade
 
-O layout usa HTML semântico e controles nativos: cabeçalhos, navegação, conteúdo principal, labels, fieldsets, legendas e tabelas. Os estados de foco têm destaque visível por teclado. A largura das colunas se adapta ao espaço disponível; no celular os formulários passam a uma única coluna e tabelas possuem uma região própria de rolagem. A navegação móvel permanece disponível em uma faixa rolável. A preferência de movimento reduzido do sistema é respeitada.
+O layout usa HTML semântico e controles nativos: cabeçalhos, navegação, conteúdo principal, labels, fieldsets, legendas e tabelas. Os estados de foco têm destaque visível por teclado. A largura das colunas se adapta ao espaço disponível; no celular os formulários passam a uma única coluna e tabelas possuem uma região própria de rolagem. A navegação móvel abre como uma gaveta pela lateral, com fundo escurecido, controle de fechamento e retorno do foco. A preferência de movimento reduzido do sistema é respeitada.
 
 A fonte de formulários em telas estreitas é de 16 px para melhorar a leitura e evitar zoom inesperado em alguns navegadores móveis. Botões e links possuem área clicável ampliada. Não há dependência de serviço externo para a interface.
 
@@ -62,3 +62,11 @@ Os aprimoramentos de UX são decisões de design com base na estrutura fornecida
 - O seletor no cabeçalho de todos os módulos mostra qual fazenda está ativa. O link Minhas fazendas permite criar outras propriedades e Sair encerra a sessão.
 - Uma propriedade nova começa vazia, e ações destrutivas indicam explicitamente a fazenda em vez de sugerir a exclusão de todo o banco.
 - A estrutura foi inspecionada por testes de HTML e fluxos JavaScript em DOM simulado; o navegador real não estava disponível neste ambiente. Recomenda-se conferência visual em Windows/Chrome.
+
+
+## Refinamento de frontend
+
+- Login e cadastro usam um painel de apresentação com linhas de cultivo feitas em CSS, verde natural e formulário branco; nenhuma biblioteca, imagem externa ou fonte remota foi adicionada.
+- O botão de menu no topo recolhe a barra lateral para uma faixa de ícones no desktop. A escolha é mantida no navegador quando o usuário troca de módulo ou recarrega a página.
+- Em até 740 px, o mesmo botão abre o menu lateral deslizando da esquerda; fechar pelo botão, pelo fundo ou por Escape devolve o foco ao controle de menu. Enquanto aberto, o conteúdo principal fica inativo para evitar interações acidentais.
+- O login continua usando a API de autenticação original. As mudanças são exclusivamente no frontend.

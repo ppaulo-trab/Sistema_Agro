@@ -78,6 +78,8 @@ class PagesTest(unittest.TestCase):
                 self.assertIn('../css/app.css', parser.resources)
                 self.assertIn('../java/dados.js', parser.resources)
                 self.assertIn('../java/app.js', parser.resources)
+                self.assertIn('../java/navegacao.js', parser.resources)
+                self.assertTrue({'app-shell', 'sidebar-toggle', 'sidebar-close', 'sidebar-backdrop', 'header', 'workspace'}.issubset(parser.ids))
                 self.assertGreaterEqual(len(parser.resources), 4)
                 for resource in parser.resources:
                     with urlopen(urljoin(url, resource)) as response:

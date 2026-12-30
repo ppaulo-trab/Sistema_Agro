@@ -111,9 +111,6 @@ function iniciar(paginaFn) {
   document.addEventListener('DOMContentLoaded',async ()=>{
     protegerVolta();
     if(!farmId||! /^[1-9][0-9]{0,17}$/.test(farmId)){location.replace('fazendas.html');return;}
-    const nav=$('nav'),ativo=nav.querySelector('[aria-current="page"]');
-    if(matchMedia('(max-width: 740px)').matches && ativo)
-      nav.scrollLeft+=ativo.getBoundingClientRect().left-nav.getBoundingClientRect().left-12;
     status('Carregando dados…');
     try{
       await carregarConta();
