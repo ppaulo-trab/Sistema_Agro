@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Entrar na conta do Safra Viva.">
+  <title>Entrar | Safra Viva</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <script src="../java/conta-api.js" defer></script>
+  <script src="../java/autenticacao.js" defer></script>
+</head>
+<body data-auth="login" class="auth-body">
+  <main class="auth-layout">
+    <section class="auth-side">
+      <a class="brand auth-brand" href="/"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+      <div class="auth-intro">
+        <p class="eyebrow">Gestão agrícola</p>
+        <h1>Uma visão completa de cada propriedade.</h1>
+        <p>Acompanhe suas safras, insumos, investimentos e equipamentos em um só lugar.</p>
+      </div>
+      <div class="auth-art" aria-hidden="true"></div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-form-wrap">
+        <h2>Entre na sua conta</h2>
+        <p class="muted">Acesse suas fazendas e continue gerenciando a produção.</p>
+        <form id="auth-form" class="auth-form">
+          <div class="field"><label for="email">E-mail</label><input class="campo" id="email" type="email" maxlength="254" autocomplete="email" required placeholder="seu@email.com"></div>
+          <div class="field"><label for="senha">Senha</label><div class="password-field"><input class="campo" id="senha" type="password" maxlength="128" autocomplete="current-password" required placeholder="Sua senha"><button type="button" id="mostrar-senha" class="password-toggle" aria-pressed="false">Mostrar</button></div></div>
+          <div id="auth-msg" class="msg msg-erro" role="alert" hidden></div>
+          <button id="auth-submit" class="botao" type="submit">Entrar</button>
+        </form>
+        <p class="auth-foot">Ainda não possui uma conta? <a href="registro.html">Criar conta</a></p>
+        <noscript><p class="msg msg-erro">Ative o JavaScript para acessar a aplicação.</p></noscript>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

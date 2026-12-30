@@ -1,77 +1,69 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Home | Safra Viva</title>
-    <link rel="stylesheet" href="../css/home.css"> 
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Acompanhe a operação e os resultados da sua propriedade.">
+  <title>Visão geral | Safra Viva</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <script src="../java/dados.js" defer></script>
+  <script src="../java/conta-api.js" defer></script>
+  <script src="../java/app.js" defer></script>
+  <script src="../java/home.js" defer></script>
 </head>
-<body>
-    <div id="header">
-            <h1>Safra Viva</h1>
-            <img src="../img/campo.svg" alt="Lavoura ao amanhecer">
-            <div id="nav">
-                <a href="home.html" class="ativo">Home</a>
-                <a href="cadastro.html">Cadastro</a>
-                <a href="producao.html">Produção</a>
-                <a href="cronograma.html">Cronograma</a>
-                <a href="pragas.html">Pragas</a>
-                <a href="fertilizantes.html">Fertilizantes</a>
-                <a href="custos.html">Custos</a>
-                <a href="ganho.html">Ganho futuro</a>
-                <a href="maquinario.html">Maquinário</a>
-                <a href="fornecedores.html">Fornecedores</a>
-            </div>
+<body data-page="home">
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <div class="app-shell">
+    <header id="header" class="sidebar">
+      <a href="home.html" class="brand"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+      <nav id="nav" aria-label="Navegação principal"><div class="nav-group-label">Painel</div>
+<a href="home.html" class="ativo" aria-current="page"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">Visão geral</span></a>
+<div class="nav-group-label">Gestão agrícola</div>
+<a href="cadastro.html"><span class="nav-icon" aria-hidden="true">+</span><span class="nav-label">Cadastro de safra</span></a>
+<a href="producao.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Produção</span></a>
+<a href="cronograma.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Cronograma</span></a>
+<div class="nav-group-label">Insumos</div>
+<a href="pragas.html"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Defensivos e pragas</span></a>
+<a href="fertilizantes.html"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Fertilizantes</span></a>
+<div class="nav-group-label">Financeiro</div>
+<a href="custos.html"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Custos</span></a>
+<a href="ganho.html"><span class="nav-icon" aria-hidden="true">↗</span><span class="nav-label">Ganho futuro</span></a>
+<div class="nav-group-label">Operações</div>
+<a href="maquinario.html"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Maquinário</span></a>
+<a href="fornecedores.html"><span class="nav-icon" aria-hidden="true">○</span><span class="nav-label">Fornecedores</span></a></nav>
+      <div class="sidebar-footer"><a href="fazendas.html" class="farms-back">← Minhas fazendas</a><p id="conta-nome"></p></div>
+    </header>
+    <div class="workspace">
+      <div class="topbar">
+        <div class="topbar-context">Painel <span aria-hidden="true"> / </span> Visão geral</div>
+        <div class="farm-topbar-actions">
+          <label for="farm-switch" class="sr-only">Fazenda selecionada</label>
+          <select id="farm-switch" class="campo farm-switch" aria-label="Alterar fazenda" disabled><option>Carregando fazendas…</option></select>
+          <a class="botao botao-limpar farms-mobile-link" href="fazendas.html">Fazendas</a>
+          <span id="connection-status" class="status-pill" aria-live="polite">Conectando…</span>
+          <button type="button" class="botao botao-limpar logout-button" id="sair">Sair</button>
         </div>
-        <div id="main">
-            <noscript><p class="msg msg-erro">Esta página precisa de JavaScript para funcionar. Ative o JavaScript no navegador.</p></noscript>
- 
-            <section>
-                <h2>Bem-vindo ao Safra Viva</h2>
-                <p>Sistema para gerenciar a produção agrícola da sua fazenda. Cadastre suas safras e acompanhe cronograma, insumos, custos, ganho futuro, maquinário e fornecedores.</p>
-                <p id="aviso-exemplos" class="caixa" hidden><mark>Você está vendo dados de exemplo.</mark> Clique em &ldquo;Começar do zero&rdquo; abaixo para apagar tudo e cadastrar os seus próprios dados.</p>
-            </section>
- 
-            <section>
-                <h2>Resumo da fazenda</h2>
-                <ul id="resumo"></ul>
-                <form id="form-fazenda">
-                    <fieldset>
-                        <legend>Dados da fazenda</legend>
-                        <label for="nome-fazenda">Nome da fazenda</label>
-                        <input type="text" id="nome-fazenda" class="campo" required>
-                        <input type="submit" value="Salvar nome" class="botao">
-                    </fieldset>
-                </form>
-                <div id="msg-dados"></div>
-            </section>
- 
-            <section>
-                <h2>Alertas</h2>
-                <div id="alertas"></div>
-            </section>
- 
-            <section>
-                <h2>Como usar</h2>
-                <ol>
-                    <li>Cadastre uma safra na página <a href="cadastro.html">Cadastro</a>.</li>
-                    <li>Informe os insumos que precisa em <a href="pragas.html">Pragas</a> e <a href="fertilizantes.html">Fertilizantes</a>.</li>
-                    <li>Confira o <a href="custos.html">custo</a> e o <a href="ganho.html">ganho futuro</a>.</li>
-                    <li>Registre o <a href="maquinario.html">maquinário</a> e os <a href="fornecedores.html">fornecedores</a>.</li>
-                </ol>
-                <details>
-                    <summary>Onde ficam os meus dados?</summary>
-                    <p>Ficam guardados no próprio navegador deste computador (localStorage). Não são enviados para nenhum servidor. Se limpar os dados do navegador, eles somem.</p>
-                </details>
-                <button type="button" id="btn-zerar" class="botao botao-limpar">Começar do zero</button>
-                <button type="button" id="btn-exemplo" class="botao">Restaurar exemplos</button>
-            </section>
+      </div>
+      <main id="main" tabindex="-1">
+        <header class="page-heading"><div><h1>Visão geral</h1><p>Acompanhe a operação e os resultados da sua propriedade.</p></div></header>
+        <noscript><p class="msg msg-erro">Ative o JavaScript para usar o sistema.</p></noscript>
+        <div id="app-status" role="status" class="msg" hidden></div>
+        <div id="app-content" hidden>
+<section class="hero">
+  <div class="hero-content"><p class="eyebrow">Minha propriedade</p><h2 id="hero-fazenda">Sua fazenda</h2><p>Planeje cada safra, do plantio à colheita.</p><a class="botao" href="cadastro.html">Cadastrar nova safra</a></div>
+  <div class="hero-illustration" aria-hidden="true"></div>
+</section>
+<p id="aviso-exemplos" class="caixa" hidden><strong>Dados demonstrativos.</strong> Você pode começar do zero para cadastrar os dados da sua propriedade.</p>
+<div class="kpi-grid" id="resumo" aria-label="Indicadores da fazenda"></div>
+<div class="dashboard-grid">
+  <section><h2>Atenção necessária</h2><div id="alertas" aria-live="polite"></div></section>
+  <section><h2>Dados da fazenda</h2><form id="form-fazenda"><div class="field"><label for="nome-fazenda">Nome da fazenda</label><input class="campo" id="nome-fazenda" maxlength="200" required></div><button type="submit" class="botao">Salvar nome</button></form><div id="msg-dados" role="status"></div><h3>Gerenciar dados</h3><p>Os registros desta propriedade ficam separados das suas demais fazendas. As ações abaixo afetam somente a fazenda selecionada.</p><div class="inline-actions"><button type="button" id="btn-zerar" class="botao botao-limpar">Começar do zero</button><button type="button" id="btn-exemplo" class="botao botao-limpar">Restaurar exemplos</button></div></section>
+</div>
+<section><h2>Próximos passos</h2><ol><li><a href="cadastro.html">Cadastre uma safra</a> e inclua as etapas do ciclo.</li><li>Informe as necessidades em <a href="pragas.html">Defensivos</a> e <a href="fertilizantes.html">Fertilizantes</a>.</li><li>Confira <a href="custos.html">custos</a> e <a href="ganho.html">ganhos futuros</a>.</li><li>Registre <a href="maquinario.html">maquinário</a> e <a href="fornecedores.html">fornecedores</a>.</li></ol></section>
         </div>
- 
-        <div id="footer">
-            <p>&copy; 2026 Safra Viva.</p>
-        </div>
-    <script src="../java/dados.js"></script>
-    <script src="../java/home.js"></script>
+      </main>
+      <footer id="footer"><p>Safra Viva · Gestão agrícola</p></footer>
+    </div>
+  </div>
 </body>
 </html>

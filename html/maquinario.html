@@ -1,42 +1,73 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maquinário</title>
-    <link rel="stylesheet" href="../css/maquinario.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Acompanhe equipamentos, horas de uso e revisões.">
+  <title>Maquinário | Safra Viva</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <script src="../java/dados.js" defer></script>
+  <script src="../java/conta-api.js" defer></script>
+  <script src="../java/app.js" defer></script>
+  <script src="../java/maquinario.js" defer></script>
 </head>
-<body>
-        <div id="header">
-            <h1>Safra Viva</h1>
-            <img src="../img/campo.svg" alt="Lavoura ao amanhecer">
-            <div id="nav">
-                <a href="home.html">Home</a>
-                <a href="cadastro.html">Cadastro</a>
-                <a href="producao.html">Produção</a>
-                <a href="cronograma.html">Cronograma</a>
-                <a href="pragas.html">Pragas</a>
-                <a href="fertilizantes.html">Fertilizantes</a>
-                <a href="custos.html">Custos</a>
-                <a href="ganho.html">Ganho futuro</a>
-                <a href="maquinario.html" class="ativo">Maquinário</a>
-                <a href="fornecedores.html">Fornecedores</a>
-            </div>
+<body data-page="maquinario">
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <div class="app-shell">
+    <header id="header" class="sidebar">
+      <a href="home.html" class="brand"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+      <nav id="nav" aria-label="Navegação principal"><div class="nav-group-label">Painel</div>
+<a href="home.html"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">Visão geral</span></a>
+<div class="nav-group-label">Gestão agrícola</div>
+<a href="cadastro.html"><span class="nav-icon" aria-hidden="true">+</span><span class="nav-label">Cadastro de safra</span></a>
+<a href="producao.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Produção</span></a>
+<a href="cronograma.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Cronograma</span></a>
+<div class="nav-group-label">Insumos</div>
+<a href="pragas.html"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Defensivos e pragas</span></a>
+<a href="fertilizantes.html"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Fertilizantes</span></a>
+<div class="nav-group-label">Financeiro</div>
+<a href="custos.html"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Custos</span></a>
+<a href="ganho.html"><span class="nav-icon" aria-hidden="true">↗</span><span class="nav-label">Ganho futuro</span></a>
+<div class="nav-group-label">Operações</div>
+<a href="maquinario.html" class="ativo" aria-current="page"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Maquinário</span></a>
+<a href="fornecedores.html"><span class="nav-icon" aria-hidden="true">○</span><span class="nav-label">Fornecedores</span></a></nav>
+      <div class="sidebar-footer"><a href="fazendas.html" class="farms-back">← Minhas fazendas</a><p id="conta-nome"></p></div>
+    </header>
+    <div class="workspace">
+      <div class="topbar">
+        <div class="topbar-context">Operações <span aria-hidden="true"> / </span> Maquinário</div>
+        <div class="farm-topbar-actions">
+          <label for="farm-switch" class="sr-only">Fazenda selecionada</label>
+          <select id="farm-switch" class="campo farm-switch" aria-label="Alterar fazenda" disabled><option>Carregando fazendas…</option></select>
+          <a class="botao botao-limpar farms-mobile-link" href="fazendas.html">Fazendas</a>
+          <span id="connection-status" class="status-pill" aria-live="polite">Conectando…</span>
+          <button type="button" class="botao botao-limpar logout-button" id="sair">Sair</button>
         </div>
- 
-        <div id="main">
- 
-            <section>
-                <h2>Maquinário disponível</h2>
-                <p>Equipamentos da fazenda, com a situação atual e o controle de revisões. Altere a situação e as horas de uso direto na tabela.</p>
-                <ul id="maq-resumo"></ul>
+      </div>
+      <main id="main" tabindex="-1">
+        <header class="page-heading"><div><h1>Maquinário</h1><p>Acompanhe equipamentos, horas de uso e revisões.</p></div></header>
+        <noscript><p class="msg msg-erro">Ative o JavaScript para usar o sistema.</p></noscript>
+        <div id="app-status" role="status" class="msg" hidden></div>
+        <div id="app-content" hidden>
+<section>
+                <p>Altere a situação e as horas de uso direto na tabela.</p>
+<ul id="maq-resumo"></ul>
                 <div id="maq-alerta"></div>
  
-                <div class="tabela">
+                <div class="tabela tabela-wrap" tabindex="0" role="region" aria-label="Equipamentos">
                     <table>
                         <caption>Equipamentos</caption>
                         <thead>
-                            <tr><th>Equipamento</th><th>Tipo</th><th>Ano</th><th>Situação</th><th class="num">Horas de uso</th><th class="num">Revisão a cada</th><th class="num">Próxima revisão em</th><th>Ação</th></tr>
+                            <tr>
+<th scope="col">Equipamento</th>
+<th scope="col">Tipo</th>
+<th scope="col">Ano</th>
+<th scope="col">Situação</th>
+<th class="num" scope="col">Horas de uso</th>
+<th class="num" scope="col">Revisão a cada</th>
+<th class="num" scope="col">Próxima revisão em</th>
+<th scope="col">Ação</th>
+</tr>
                         </thead>
                         <tbody id="lista-maquinas"></tbody>
                     </table>
@@ -45,46 +76,67 @@
                 <form id="form-maquina">
                     <fieldset>
                         <legend>Novo equipamento</legend>
-                        <label for="maq-nome">Nome *</label>
-                        <input type="text" id="maq-nome" class="campo" placeholder="Ex.: Trator 4x4 de 110 cv" required>
-                        <label for="maq-tipo">Tipo *</label>
-                        <input type="text" id="maq-tipo" class="campo" placeholder="Ex.: Trator" required>
-                        <label for="maq-ano">Ano</label>
+                        <div class="form-grid">
+<div class="field">
+<label for="maq-nome">Nome *</label>
+                        <input type="text" id="maq-nome" class="campo" placeholder="Ex.: Trator 4x4 de 110 cv" required maxlength="200">
+                        </div>
+<div class="field">
+<label for="maq-tipo">Tipo *</label>
+                        <input type="text" id="maq-tipo" class="campo" placeholder="Ex.: Trator" required maxlength="200">
+                        </div>
+<div class="field">
+<label for="maq-ano">Ano</label>
                         <input type="number" id="maq-ano" class="campo" min="1950" max="2100">
-                        <label for="maq-status">Situação</label>
+                        </div>
+<div class="field">
+<label for="maq-status">Situação</label>
                         <select id="maq-status" class="campo">
                             <option>Disponível</option>
                             <option>Em uso</option>
                             <option>Em manutenção</option>
                         </select>
-                        <label for="maq-horas">Horas de uso até hoje</label>
-                        <input type="number" id="maq-horas" class="campo" min="0" step="any" value="0">
-                        <label for="maq-ultima">Horas na última revisão</label>
-                        <input type="number" id="maq-ultima" class="campo" min="0" step="any" value="0">
-                        <label for="maq-intervalo">Revisão a cada (horas)</label>
-                        <input type="number" id="maq-intervalo" class="campo" min="1" step="any" value="250">
-                        <input type="submit" value="Adicionar equipamento" class="botao">
-                    </fieldset>
+                        </div>
+<div class="field">
+<label for="maq-horas">Horas de uso até hoje</label>
+                        <input type="number" id="maq-horas" class="campo" min="0" step="any" value="0" max="1000000000">
+                        </div>
+<div class="field">
+<label for="maq-ultima">Horas na última revisão</label>
+                        <input type="number" id="maq-ultima" class="campo" min="0" step="any" value="0" max="1000000000">
+                        </div>
+<div class="field">
+<label for="maq-intervalo">Revisão a cada (horas)</label>
+                        <input type="number" id="maq-intervalo" class="campo" min="1" step="any" value="250" max="1000000000">
+                        </div>
+<div class="field full-span">
+<input type="submit" value="Adicionar equipamento" class="botao">
+                    </div>
+</div>
+</fieldset>
                 </form>
-                <div id="maq-msg"></div>
+                <div id="maq-msg" role="status"></div>
             </section>
  
-            <section>
+            
+
+<section>
                 <h2>Como funciona o controle de revisão</h2>
                 <details>
                     <summary>Como é calculada a próxima revisão?</summary>
-                    <p>Próxima revisão em = intervalo de revisão &minus; (horas de uso &minus; horas da última revisão). Quando chega a zero, a revisão está vencida.</p>
+                    <p>Próxima revisão em = intervalo de revisão − (horas de uso − horas da última revisão). Quando chega a zero, a revisão está vencida.</p>
                 </details>
                 <details>
-                    <summary>O que faz o botão &ldquo;Revisão feita&rdquo;?</summary>
+                    <summary>O que faz o botão “Revisão feita”?</summary>
                     <p>Marca as horas de uso atuais como a última revisão, reiniciando a contagem.</p>
                 </details>
             </section>
+        
+
         </div>
- 
-        <div id="footer">
-            <p>&copy; 2026 Safra Viva.</p>
-        </div>
-    <script src="../java/dados.js"></script>
+      </main>
+      <footer id="footer"><p>Safra Viva · Gestão agrícola</p></footer>
+    </div>
+  </div>
 </body>
 </html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Criar uma conta do Safra Viva.">
+  <title>Criar conta | Safra Viva</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <script src="../java/conta-api.js" defer></script>
+  <script src="../java/autenticacao.js" defer></script>
+</head>
+<body data-auth="register" class="auth-body">
+  <main class="auth-layout">
+    <section class="auth-side">
+      <a class="brand auth-brand" href="/"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+      <div class="auth-intro">
+        <p class="eyebrow">Gestão agrícola</p>
+        <h1>Suas fazendas, do seu jeito.</h1>
+        <p>Crie sua conta para cadastrar uma ou várias propriedades e manter os registros de cada uma separados.</p>
+      </div>
+      <div class="auth-art" aria-hidden="true"></div>
+    </section>
+    <section class="auth-panel">
+      <div class="auth-form-wrap">
+        <h2>Crie sua conta</h2>
+        <p class="muted">Cadastre seus dados para começar.</p>
+        <form id="auth-form" class="auth-form">
+          <div class="field"><label for="nome">Nome completo</label><input class="campo" id="nome" type="text" maxlength="120" autocomplete="name" required placeholder="Seu nome"></div>
+          <div class="field"><label for="email">E-mail</label><input class="campo" id="email" type="email" maxlength="254" autocomplete="email" required placeholder="seu@email.com"></div>
+          <div class="field"><label for="senha">Senha</label><div class="password-field"><input class="campo" id="senha" type="password" minlength="10" maxlength="128" autocomplete="new-password" required aria-describedby="senha-ajuda" placeholder="Crie uma senha"><button type="button" id="mostrar-senha" class="password-toggle" aria-pressed="false">Mostrar</button></div><small id="senha-ajuda">Use pelo menos 10 caracteres.</small></div>
+          <div class="field"><label for="confirmacao">Confirmar senha</label><input class="campo" id="confirmacao" type="password" minlength="10" maxlength="128" autocomplete="new-password" required></div>
+          <div id="auth-msg" class="msg msg-erro" role="alert" hidden></div>
+          <button id="auth-submit" class="botao" type="submit">Criar conta</button>
+        </form>
+        <p class="auth-foot">Já possui uma conta? <a href="login.html">Entrar</a></p>
+        <noscript><p class="msg msg-erro">Ative o JavaScript para usar a aplicação.</p></noscript>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

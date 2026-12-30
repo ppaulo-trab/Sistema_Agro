@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Cadastre e selecione as suas propriedades.">
+  <title>Minhas fazendas | Safra Viva</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <script src="../java/conta-api.js" defer></script>
+  <script src="../java/fazendas.js" defer></script>
+</head>
+<body class="farms-body">
+  <header class="farms-topbar">
+    <a class="brand farms-brand" href="/"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+    <div class="account-area"><span id="usuario-nome" class="account-name"></span><button id="sair" type="button" class="botao botao-limpar">Sair</button></div>
+  </header>
+  <main class="farms-main">
+    <header class="page-heading"><div><h1>Minhas fazendas</h1><p>Selecione uma propriedade para gerenciar ou cadastre uma nova fazenda.</p></div><a class="botao" href="#nova-fazenda">+ Nova fazenda</a></header>
+    <div id="fazendas-msg" class="msg" role="status" hidden></div>
+    <div id="fazendas-conteudo" class="farms-layout" hidden>
+      <section class="farms-list-section">
+        <div class="section-heading"><h2>Propriedades cadastradas</h2><span id="fazendas-contagem" class="tag"></span></div>
+        <div id="fazendas-lista" class="farm-grid"></div>
+      </section>
+      <section class="panel farm-form-panel" id="nova-fazenda">
+        <h2>Cadastrar fazenda</h2>
+        <p class="muted">Cada propriedade começa sem registros e tem seu próprio painel.</p>
+        <form id="farm-form">
+          <div class="field"><label for="farm-nome">Nome da fazenda *</label><input class="campo" id="farm-nome" maxlength="500" required placeholder="Ex.: Fazenda Boa Esperança"></div>
+          <div class="field"><label for="farm-cidade">Município / UF (opcional)</label><input class="campo" id="farm-cidade" maxlength="120" placeholder="Ex.: João Pessoa - PB"></div>
+          <button class="botao full-button" type="submit" id="farm-submit">Cadastrar fazenda</button>
+        </form>
+      </section>
+    </div>
+    <noscript><p class="msg msg-erro">Ative o JavaScript para usar o sistema.</p></noscript>
+  </main>
+  <footer class="farms-footer">Safra Viva · Gestão agrícola</footer>
+</body>
+</html>

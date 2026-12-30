@@ -1,68 +1,45 @@
-/**  Página Home */
-
-function paginaIndex() {
-  function desenhar() {
-    $('aviso-exemplos').hidden = !dados.exemplo;
-    $('nome-fazenda').value = dados.fazenda;
-
-    const area = soma(dados.safras, function (s) { return s.area; });
-    const receitaTotal = soma(dados.safras, receita);
-    const custoTotal = soma(dados.safras, custoSafra);
-    $('resumo').innerHTML =
-      '<li>Fazenda: <strong>' + esc(dados.fazenda) + '</strong></li>' +
-      '<li>Área total: <strong>' + numero(area) + ' <abbr title="hectares">ha</abbr></strong>, divididos em ' + dados.safras.length + ' talhão(ões)</li>' +
-      '<li>Receita estimada: <strong>' + moeda(receitaTotal) + '</strong></li>' +
-      '<li>Custo de produção: <strong>' + moeda(custoTotal) + '</strong></li>' +
-      '<li>Lucro projetado: <strong>' + moeda(receitaTotal - custoTotal) + '</strong></li>';
-
-    const alertas = [];
-    dados.insumos.forEach(function (i) {
-      if (i.precisa > 0 && i.possui <= 0) {
-        alertas.push(['falta', 'Sem estoque: ' + i.nome + ' (faltam ' + numero(i.precisa) + ' ' + i.unidade + ', ' + moeda(i.precisa * i.preco) + ')']);
-      }
-    });
-    const parciais = dados.insumos.filter(function (i) { return i.possui > 0 && i.possui < i.precisa; });
-    if (parciais.length) {
-      alertas.push(['alerta', parciais.length + ' produto(s) com estoque abaixo do necessário. Falta comprar ' + moeda(soma(parciais, function (i) { return infoInsumo(i).custoFalta; })) + '.']);
+/* Dashboard: indicadores e alertas calculados do estado confirmado. */
+iniciar(()=>{
+  function desenhar(){
+    $('aviso-exemplos').hidden=!dados.exemplo;
+    $('hero-fazenda').textContent=dados.fazenda;
+    $('nome-fazenda').value=dados.fazenda;
+    const area=soma(dados.safras,s=>s.area), receitas=soma(dados.safras,receita), custos=soma(dados.safras,custoSafra);
+    const cards=[
+      ['Área cultivada',numero(area)+' ha',dados.safras.length+' talhão(ões)'],
+      ['Receita estimada',moeda(receitas),'Produção × preço previsto'],
+      ['Custo total',moeda(custos),'Custos e insumos'],
+      ['Lucro projetado',moeda(receitas-custos),'Receita − custo']
+    ];
+    $('resumo').innerHTML=cards.map(([label,valor,detalhe])=>'<article class="kpi-card"><div class="kpi-label">'+esc(label)+'</div><strong class="kpi-value">'+esc(valor)+'</strong><span class="kpi-detail">'+esc(detalhe)+'</span></article>').join('');
+    const alertas=[];
+    for(const i of dados.insumos){
+      const info=infoInsumo(i);
+      if(info.falta>0) alertas.push([info.classe,i.nome, 'Faltam '+numero(info.falta)+' '+i.unidade+' · '+moeda(info.custoFalta),i.tipo==='fertilizante'?'fertilizantes.html':'pragas.html']);
     }
-    dados.maquinas.forEach(function (m) {
-      const r = infoMaquina(m);
-      if (r.resta <= 0) alertas.push(['falta', m.nome + ': revisão vencida há ' + numero(-r.resta) + ' h de uso']);
-      else if (r.resta <= 20) alertas.push(['alerta', m.nome + ': revisão em ' + numero(r.resta) + ' h de uso']);
-      if (m.status === 'Em manutenção') alertas.push(['alerta', m.nome + ' está parado para manutenção']);
-    });
-    $('alertas').innerHTML = alertas.length
-      ? '<ul>' + alertas.map(function (a) { return '<li class="' + a[0] + '">' + esc(a[1]) + '</li>'; }).join('') + '</ul>'
-      : '<p>Nenhum alerta no momento.</p>';
+    for(const m of dados.maquinas){
+      const r=infoMaquina(m);
+      if(r.resta<=20) alertas.push([r.classe,m.nome,'Revisão: '+textoRevisao(r),'maquinario.html']);
+      if(m.status==='Em manutenção') alertas.push(['alerta',m.nome,'Equipamento em manutenção','maquinario.html']);
+    }
+    const ordenados=alertas.sort((a,b)=>Number(b[0]==='falta')-Number(a[0]==='falta'));
+    $('alertas').innerHTML=ordenados.length?'<ul class="alert-list">'+ordenados.map(([classe,titulo,descricao,url])=>
+      '<li class="alert-item '+classe+'"><a href="'+url+'"><strong>'+esc(titulo)+'</strong><span>'+esc(descricao)+'</span></a></li>').join('')+'</ul>':
+      '<p class="caixa">Nenhum alerta no momento.</p>';
   }
-
-  $('form-fazenda').addEventListener('submit', function (ev) {
-    ev.preventDefault();
-    dados.fazenda = $('nome-fazenda').value.trim() || 'Minha fazenda';
-    salvar();
-    desenhar();
-    mensagem('msg-dados', 'Nome da fazenda salvo.');
+  enviar('form-fazenda',()=>{
+    const nome=lerTexto('nome-fazenda',true);
+    alterar(estado=>estado.fazenda=nome,desenhar,'Nome da fazenda salvo.');
   });
-
-  $('btn-zerar').addEventListener('click', function () {
-    if (confirm('Apagar todos os dados e começar do zero?')) {
-      dados = dadosVazios();
-      salvar();
-      desenhar();
-      mensagem('msg-dados', 'Tudo limpo. Comece cadastrando sua primeira safra na página <a href="cadastro.html">Cadastro</a>.');
+  $('btn-zerar').addEventListener('click',()=>{
+    if(confirm('Apagar os registros desta fazenda e começar do zero? Esta ação não pode ser desfeita.')) {
+      alterar(estado=>Object.assign(estado,dadosVazios(),{fazenda:estado.fazenda}),desenhar,'Dados removidos. Cadastre sua primeira safra.');
     }
   });
-
-  $('btn-exemplo').addEventListener('click', function () {
-    if (confirm('Substituir os seus dados pelos dados de exemplo?')) {
-      dados = dadosExemplo();
-      salvar();
-      desenhar();
-      mensagem('msg-dados', 'Dados de exemplo restaurados.');
+  $('btn-exemplo').addEventListener('click',()=>{
+    if(confirm('Substituir os registros desta fazenda por dados de exemplo? Esta ação não pode ser desfeita.')) {
+      alterar(estado=>Object.assign(estado,dadosExemplo(),{fazenda:estado.fazenda}),desenhar,'Dados de exemplo restaurados.');
     }
   });
-
   desenhar();
-}
-
-paginaIndex();
+});

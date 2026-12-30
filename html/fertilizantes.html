@@ -1,46 +1,77 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fertilizantes</title>
-    <link rel="stylesheet" href="../css/fertilizantes.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Controle o estoque e planeje suas compras de fertilizantes.">
+  <title>Fertilizantes | Safra Viva</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <script src="../java/dados.js" defer></script>
+  <script src="../java/conta-api.js" defer></script>
+  <script src="../java/app.js" defer></script>
+  <script src="../java/insumos.js" defer></script>
 </head>
-<body>
-        <div id="header">
-            <h1>Safra Viva</h1>
-            <img src="../img/campo.svg" alt="Lavoura ao amanhecer">
-            <div id="nav">
-                <a href="home.html">Home</a>
-                <a href="cadastro.html">Cadastro</a>
-                <a href="producao.html">Produção</a>
-                <a href="cronograma.html">Cronograma</a>
-                <a href="pragas.html">Pragas</a>
-                <a href="fertilizantes.html" class="ativo">Fertilizantes</a>
-                <a href="custos.html">Custos</a>
-                <a href="ganho.html">Ganho futuro</a>
-                <a href="maquinario.html">Maquinário</a>
-                <a href="fornecedores.html">Fornecedores</a>
-            
-            </div>
+<body data-page="fertilizantes">
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <div class="app-shell">
+    <header id="header" class="sidebar">
+      <a href="home.html" class="brand"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+      <nav id="nav" aria-label="Navegação principal"><div class="nav-group-label">Painel</div>
+<a href="home.html"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">Visão geral</span></a>
+<div class="nav-group-label">Gestão agrícola</div>
+<a href="cadastro.html"><span class="nav-icon" aria-hidden="true">+</span><span class="nav-label">Cadastro de safra</span></a>
+<a href="producao.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Produção</span></a>
+<a href="cronograma.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Cronograma</span></a>
+<div class="nav-group-label">Insumos</div>
+<a href="pragas.html"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Defensivos e pragas</span></a>
+<a href="fertilizantes.html" class="ativo" aria-current="page"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Fertilizantes</span></a>
+<div class="nav-group-label">Financeiro</div>
+<a href="custos.html"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Custos</span></a>
+<a href="ganho.html"><span class="nav-icon" aria-hidden="true">↗</span><span class="nav-label">Ganho futuro</span></a>
+<div class="nav-group-label">Operações</div>
+<a href="maquinario.html"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Maquinário</span></a>
+<a href="fornecedores.html"><span class="nav-icon" aria-hidden="true">○</span><span class="nav-label">Fornecedores</span></a></nav>
+      <div class="sidebar-footer"><a href="fazendas.html" class="farms-back">← Minhas fazendas</a><p id="conta-nome"></p></div>
+    </header>
+    <div class="workspace">
+      <div class="topbar">
+        <div class="topbar-context">Insumos <span aria-hidden="true"> / </span> Fertilizantes</div>
+        <div class="farm-topbar-actions">
+          <label for="farm-switch" class="sr-only">Fazenda selecionada</label>
+          <select id="farm-switch" class="campo farm-switch" aria-label="Alterar fazenda" disabled><option>Carregando fazendas…</option></select>
+          <a class="botao botao-limpar farms-mobile-link" href="fazendas.html">Fazendas</a>
+          <span id="connection-status" class="status-pill" aria-live="polite">Conectando…</span>
+          <button type="button" class="botao botao-limpar logout-button" id="sair">Sair</button>
         </div>
- 
-        <div id="main">
-            <section>
-                <h2>Controle de fertilizantes</h2>
-                <p>Informe o que você tem em estoque. O sistema calcula o que falta e quanto custa completar.</p>
-                <div id="ins-aviso"></div>
+      </div>
+      <main id="main" tabindex="-1">
+        <header class="page-heading"><div><h1>Fertilizantes</h1><p>Controle o estoque e planeje suas compras de fertilizantes.</p></div></header>
+        <noscript><p class="msg msg-erro">Ative o JavaScript para usar o sistema.</p></noscript>
+        <div id="app-status" role="status" class="msg" hidden></div>
+        <div id="app-content" hidden>
+<section>
+                <div id="ins-aviso" role="status"></div>
                 <div id="ins-conteudo">
                     <label for="filtro-safra">Mostrar</label>
                     <select id="filtro-safra" class="campo"></select>
  
                     <ul id="resumo-insumos"></ul>
  
-                    <div class="tabela">
+                    <div class="tabela tabela-wrap" tabindex="0" role="region" aria-label="Fertilizantes">
                         <table>
                             <caption>Fertilizantes</caption>
                             <thead>
-                                <tr><th>Produto</th><th class="num">Possui</th><th class="num">Precisa</th><th class="num">Falta</th><th class="num">Preço unitário</th><th class="num">Custo p/ completar</th><th>Estoque</th><th>Situação</th><th>Ação</th></tr>
+                                <tr>
+<th scope="col">Produto</th>
+<th class="num" scope="col">Possui</th>
+<th class="num" scope="col">Precisa</th>
+<th class="num" scope="col">Falta</th>
+<th class="num" scope="col">Preço unitário</th>
+<th class="num" scope="col">Custo p/ completar</th>
+<th scope="col">Estoque</th>
+<th scope="col">Situação</th>
+<th scope="col">Ação</th>
+</tr>
                             </thead>
                             <tbody id="lista-insumos"></tbody>
                             <tfoot id="total-insumos"></tfoot>
@@ -53,43 +84,78 @@
                     <form id="form-insumo">
                         <fieldset>
                             <legend>Novo produto</legend>
-                            <label for="ins-nome">Nome do produto *</label>
-                            <input type="text" id="ins-nome" class="campo" required>
-                            <label for="ins-safra">Safra *</label>
+                            <div class="form-grid">
+<div class="field">
+<label for="ins-nome">Nome do produto *</label>
+                            <input type="text" id="ins-nome" class="campo" required maxlength="200">
+                            </div>
+<div class="field">
+<label for="ins-safra">Safra *</label>
                             <select id="ins-safra" class="campo"></select>
-                            <label for="ins-unidade">Unidade</label>
-                            <select id="ins-unidade" class="campo"><option>kg</option><option>t</option><option>sc</option><option>L</option></select>
-                            <label for="ins-possui">Quanto possui</label>
-                            <input type="number" id="ins-possui" class="campo" min="0" step="any" value="0">
-                            <label for="ins-precisa">Quanto precisa *</label>
-                            <input type="number" id="ins-precisa" class="campo" min="0" step="any" required>
-                            <label for="ins-preco">Preço por unidade (R$) *</label>
-                            <input type="number" id="ins-preco" class="campo" min="0" step="0.01" required>
-                            <input type="submit" value="Adicionar produto" class="botao">
-                        </fieldset>
+                            </div>
+<div class="field">
+<label for="ins-unidade">Unidade</label>
+                            <select id="ins-unidade" class="campo"><option>kg</option>
+<option>t</option>
+<option>sc</option>
+<option>L</option></select>
+                            </div>
+<div class="field">
+<label for="ins-possui">Quanto possui</label>
+                            <input type="number" id="ins-possui" class="campo" min="0" step="any" value="0" max="1000000000">
+                            </div>
+<div class="field">
+<label for="ins-precisa">Quanto precisa *</label>
+                            <input type="number" id="ins-precisa" class="campo" min="0" step="any" required max="1000000000">
+                            </div>
+<div class="field">
+<label for="ins-preco">Preço por unidade (R$) *</label>
+                            <input type="number" id="ins-preco" class="campo" min="0" step="0.01" required max="1000000000">
+                            </div>
+<div class="field full-span">
+<input type="submit" value="Adicionar produto" class="botao">
+                        </div>
+</div>
+</fieldset>
                     </form>
-                    <div id="ins-msg"></div>
+                    <div id="ins-msg" role="status"></div>
  
                     <form id="form-calc">
                         <fieldset>
                             <legend>Calculadora de quantidade</legend>
-                            <p>Descubra quanto comprar: área da safra &times; dose por hectare.</p>
-                            <label for="calc-safra">Safra</label>
+                            <div class="form-grid">
+<div class="field full-span">
+<p>Informe uma dose por hectare de sua fonte técnica para calcular a quantidade total. Esta calculadora não recomenda doses.</p>
+                            </div>
+<div class="field">
+<label for="calc-safra">Safra</label>
                             <select id="calc-safra" class="campo"></select>
-                            <label for="calc-dose">Dose por hectare</label>
-                            <input type="number" id="calc-dose" class="campo" min="0" step="any" placeholder="Ex.: 300">
-                            <label for="calc-unidade">Unidade</label>
-                            <select id="calc-unidade" class="campo"><option>kg</option><option>t</option><option>sc</option><option>L</option></select>
-                            <p id="calc-resultado"></p>
-                        </fieldset>
+                            </div>
+<div class="field">
+<label for="calc-dose">Dose por hectare</label>
+                            <input type="number" id="calc-dose" class="campo" min="0" step="any" placeholder="Ex.: 300" max="1000000000">
+                            </div>
+<div class="field">
+<label for="calc-unidade">Unidade</label>
+                            <select id="calc-unidade" class="campo"><option>kg</option>
+<option>t</option>
+<option>sc</option>
+<option>L</option></select>
+                            </div>
+<div class="field full-span">
+<p id="calc-resultado"></p>
+                        </div>
+</div>
+</fieldset>
                     </form>
                 </div>
             </section>
+        
+
         </div>
- 
-        <div id="footer">
-            <p>&copy; 2026 Safra Viva.</p>
-        </div>
-        <script src="../java/dados.js"></script>
+      </main>
+      <footer id="footer"><p>Safra Viva · Gestão agrícola</p></footer>
+    </div>
+  </div>
 </body>
 </html>

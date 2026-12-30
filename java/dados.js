@@ -1,80 +1,43 @@
-/* 
-   Projeto Safra Viva
-   Parte comum a todas as páginas:
-   1. guarda os dados do cliente no navegador (localStorage);
-   2. faz os cálculos (falta, custo, receita, lucro, revisão);
-   3. funções úteis (formatar moeda, datas, proteger texto). */
-
-const CHAVE = 'safraViva';
+/* Safra Viva | Modelos e cálculos compartilhados.
+ * O estado em memória só é atualizado após confirmação da API em app.js.
+ * Estas funções não escrevem no banco nem dependem de bibliotecas externas. */
 const DIA = 24 * 60 * 60 * 1000;
 const STATUS_MAQUINA = ['Disponível', 'Em uso', 'Em manutenção'];
+const CATEGORIAS = ['Sementes', 'Fertilizantes', 'Defensivos'];
+let dados = null;
+const formatoMoeda = new Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'});
+const formatoNumero = new Intl.NumberFormat('pt-BR', {maximumFractionDigits: 3});
+const moeda = valor => formatoMoeda.format(valor);
+const moeda2 = moeda;
+const numero = valor => formatoNumero.format(valor);
+const soma = (lista, funcao) => lista.reduce((total, item) => total + funcao(item), 0);
+const achar = (lista, id) => lista.find(item => item.id === Number(id));
+const esc = texto => String(texto ?? '').replace(/[&<>"']/g, c => ({
+  '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'
+})[c]);
 
-
-/* ---------- 1. Funções úteis ---------- */
-
-function $(id) {
-  return document.getElementById(id);
-}
-
-// protege o HTML: o que o cliente digita nunca vira código da página
-function esc(texto) {
-  return String(texto == null ? '' : texto)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-const formatoMoeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
-const formatoMoeda2 = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const formatoNumero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 });
-
-function moeda(valor) { return formatoMoeda.format(Math.round(valor || 0)); }
-function moeda2(valor) { return formatoMoeda2.format(valor || 0); }
-function numero(valor) { return formatoNumero.format(valor || 0); }
-
-function soma(lista, funcao) {
-  return lista.reduce(function (total, item) { return total + funcao(item); }, 0);
-}
-
-// lê um campo de número; se estiver vazio, devolve 0
-function lerNumero(id) {
-  const n = parseFloat($(id).value);
-  return isNaN(n) ? 0 : n;
-}
-
-function mensagem(id, texto, erro) {
-  $(id).innerHTML = '<p class="msg' + (erro ? ' msg-erro' : '') + '">' + texto + '</p>';
-}
-
-/* datas */
-const hoje = new Date();
-hoje.setHours(0, 0, 0, 0);
-
-function somaDias(base, n) {
+function somaDias(base,n) {
   const d = new Date(base);
   d.setDate(d.getDate() + n);
   return d;
 }
-
 function dataISO(d) {
-  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
 }
-
 function lerData(iso) {
-  const p = iso.split('-').map(Number);
-  return new Date(p[0], p[1] - 1, p[2]);
+  const [ano,mes,dia] = iso.split('-').map(Number);
+  const d = new Date(0);
+  d.setFullYear(ano,mes-1,dia); d.setHours(0,0,0,0);
+  return d;
 }
-
-function formatarData(iso) {
-  const p = iso.split('-');
-  return p[2] + '/' + p[1] + '/' + p[0];
+function formatarData(iso) { return iso.split('-').reverse().join('/'); }
+function diasEntre(inicio, fim) {
+  // Diferença de dias de calendário sem efeito de mudanças de fuso/horário de verão.
+  return Math.round((Date.parse(fim) - Date.parse(inicio)) / DIA);
 }
+const hoje = new Date(); hoje.setHours(0,0,0,0);
 
-
-/* ---------- 2. Dados: exemplo, vazio, salvar e carregar ---------- */
-
+/* Dados fictícios originais, usados apenas na primeira inicialização ou restauração. */
 function dadosExemplo() {
   function etapa(id, nome, a, b) {
     return { id: id, nome: nome, inicio: dataISO(somaDias(hoje, a)), fim: dataISO(somaDias(hoje, b)) };
@@ -177,133 +140,63 @@ function dadosVazios() {
   return { proximoId: 100, exemplo: false, fazenda: 'Minha fazenda', selecionada: 0, safras: [], insumos: [], maquinas: [], fornecedores: [] };
 }
 
-let dados = carregar();
 
-function carregar() {
-  try {
-    const texto = localStorage.getItem(CHAVE);
-    if (texto) {
-      const lido = JSON.parse(texto);
-      if (lido && lido.safras && lido.insumos && lido.maquinas && lido.fornecedores) return lido;
-    }
-  } catch (erro) {
-  }
-  return dadosExemplo();
-}
-
-function salvar() {
-  try {
-    localStorage.setItem(CHAVE, JSON.stringify(dados));
-  } catch (erro) {
-    /* ignora */
-  }
-}
-
-function novoId() {
-  dados.proximoId = dados.proximoId + 1;
-  return dados.proximoId;
-}
-
-function armazenamentoFunciona() {
-  try {
-    localStorage.setItem('teste', '1');
-    localStorage.removeItem('teste');
-    return true;
-  } catch (erro) {
-    return false;
-  }
-}
-
-
-/* ---------- 3. Cálculos ---------- */
-
-function achar(lista, id) {
-  return lista.find(function (item) { return item.id === Number(id); });
-}
-
+function novoId(estado) { estado.proximoId += 1; return estado.proximoId; }
 function nomeSafra(id) {
-  const s = achar(dados.safras, id);
-  return s ? s.cultura + ' · ' + s.talhao : 'Safra removida';
+  const safra = achar(dados.safras,id);
+  return safra ? safra.cultura + ' · ' + safra.talhao : 'Safra removida';
 }
-
-function safraSelecionada() {
-  let s = achar(dados.safras, dados.selecionada);
-  if (!s && dados.safras.length) {
-    s = dados.safras[0];
-    dados.selecionada = s.id;
+const safraSelecionada = () => achar(dados.safras,dados.selecionada) || dados.safras[0];
+const producaoTotal = s => s.area * s.produtividade;
+const receita = s => producaoTotal(s) * s.preco;
+// Índice agregado por safra: um percurso de insumos por versão do estado,
+// evitando percorrer cada insumo novamente para cada safra.
+const cacheCustos = new WeakMap();
+function custoInsumos(s,tipo) {
+  if (!cacheCustos.has(dados.insumos)) {
+    const indice = new Map();
+    for (const i of dados.insumos) {
+      const chave = i.safraId + ':' + i.tipo;
+      indice.set(chave,(indice.get(chave) || 0) + i.precisa * i.preco);
+    }
+    cacheCustos.set(dados.insumos,indice);
   }
-  return s;
+  return cacheCustos.get(dados.insumos).get(s.id + ':' + tipo) || 0;
 }
-
-function producaoTotal(s) { return s.area * s.produtividade; }
-function receita(s) { return producaoTotal(s) * s.preco; }
-
-function custoInsumos(s, tipo) {
-  const lista = dados.insumos.filter(function (i) { return i.safraId === s.id && i.tipo === tipo; });
-  return soma(lista, function (i) { return i.precisa * i.preco; });
-}
-
 function custoSafra(s) {
-  const c = s.custos;
-  return c.sementes + c.maoDeObra + c.combustivel + c.manutencao + c.outros +
-    custoInsumos(s, 'fertilizante') + custoInsumos(s, 'defensivo');
+  return Object.values(s.custos).reduce((a,b)=>a+b,0) + custoInsumos(s,'fertilizante') + custoInsumos(s,'defensivo');
 }
-
-function lucro(s) { return receita(s) - custoSafra(s); }
-
+const lucro = s => receita(s) - custoSafra(s);
 function infoInsumo(i) {
-  const falta = Math.max(0, i.precisa - i.possui);
-  let situacao = 'Completo';
-  let classe = 'ok';
-  if (falta > 0 && i.possui > 0) { situacao = 'Parcial'; classe = 'alerta'; }
-  if (falta > 0 && i.possui <= 0) { situacao = 'Em falta'; classe = 'falta'; }
-  return { falta: falta, custoFalta: falta * i.preco, situacao: situacao, classe: classe };
+  const falta = Math.max(0,i.precisa-i.possui);
+  const situacao = falta === 0 ? 'Completo' : i.possui > 0 ? 'Parcial' : 'Em falta';
+  const classe = falta === 0 ? 'ok' : i.possui > 0 ? 'alerta' : 'falta';
+  return {falta,custoFalta:falta*i.preco,situacao,classe,
+    percentual: i.precisa === 0 ? 100 : Math.min(100,i.possui/i.precisa*100)};
 }
-
 function infoMaquina(m) {
-  const usado = Math.max(0, m.horas - m.ultima);
-  const resta = m.intervalo - usado;
-  return { usado: usado, resta: resta, classe: resta <= 0 ? 'falta' : (resta <= 20 ? 'alerta' : '') };
+  const usado = Math.max(0,m.horas-m.ultima);
+  const resta = m.intervalo-usado;
+  return {usado,resta,classe:resta<=0?'falta':resta<=20?'alerta':'ok'};
 }
-
-function textoRevisao(info) {
-  return info.resta <= 0 ? 'vencida há ' + numero(-info.resta) + ' h' : numero(info.resta) + ' h';
-}
-
+function textoRevisao(r) {return r.resta<0?'Vencida há '+numero(-r.resta)+' h':r.resta===0?'Vencida':numero(r.resta)+' h';}
 function statusEtapa(e) {
-  if (hoje > lerData(e.fim)) return { texto: 'Concluída', classe: 'ok' };
-  if (hoje >= lerData(e.inicio)) return { texto: 'Em andamento', classe: 'alerta' };
-  return { texto: 'Prevista', classe: '' };
+  const data = dataISO(hoje);
+  if(data>e.fim) return {texto:'Concluída',classe:'ok'};
+  if(data>=e.inicio) return {texto:'Em andamento',classe:'alerta'};
+  return {texto:'Prevista',classe:''};
 }
-
-function avisoSemSafras() {
-  return '<p class="msg msg-erro">Nenhuma safra cadastrada. Cadastre uma na página <a href="cadastro.html">Cadastro</a>.</p>';
-}
-
-function preencherSelectSafras(select, comTodas) {
-  let html = comTodas ? '<option value="todas">Todas as safras</option>' : '';
-  html += dados.safras.map(function (s) {
-    return '<option value="' + s.id + '">' + esc(s.cultura) + ' · ' + esc(s.talhao) + '</option>';
-  }).join('');
-  select.innerHTML = html;
-}
-
-// escuta os cliques nos botões de uma tabela ou lista
-// cada botão tem data-acao="..." e a linha (tr ou li) tem data-id="..."
-function aoClicarBotao(elemento, funcao) {
-  elemento.addEventListener('click', function (ev) {
-    const botao = ev.target.closest('button[data-acao]');
-    if (!botao) return;
-    const linha = botao.closest('tr, li');
-    funcao(botao.dataset.acao, Number(linha.dataset.id));
-  });
-}
-
-
-
-/* ---------- Aviso se o navegador não deixa salvar ---------- */
-
-if (!armazenamentoFunciona()) {
-  $('main').insertAdjacentHTML('afterbegin',
-    '<p class="msg msg-erro">Seu navegador não está permitindo salvar dados. Abra o site pelo Live Server do VS Code ou use o Chrome.</p>');
+function cicloEtapas(plantio,colheita) {
+  // O formulário permite ciclos curtos: reduz o período de plantio e não
+  // cria uma etapa de tratos invertida quando não há dias disponíveis.
+  const p=lerData(plantio), c=lerData(colheita);
+  const diaAntes=somaDias(c,-1);
+  const fimPlantio = new Date(Math.min(somaDias(p,7),diaAntes));
+  const etapas=[
+    {id:1,nome:'Preparo do solo',inicio:dataISO(somaDias(p,-15)),fim:dataISO(somaDias(p,-1))},
+    {id:2,nome:'Plantio',inicio:plantio,fim:dataISO(fimPlantio)}
+  ];
+  if(fimPlantio < diaAntes) etapas.push({id:3,nome:'Tratos culturais',inicio:dataISO(somaDias(fimPlantio,1)),fim:dataISO(diaAntes)});
+  etapas.push({id:4,nome:'Colheita',inicio:colheita,fim:dataISO(somaDias(c,14))});
+  return etapas;
 }

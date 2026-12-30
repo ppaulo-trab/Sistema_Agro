@@ -1,33 +1,19 @@
-/* Parte comum de Produção. */
-
-function paginaProducao() {
-  function desenhar() {
-    $('prod-caption').textContent = 'Talhões da ' + dados.fazenda;
-    $('lista-safras').innerHTML = dados.safras.length
-      ? dados.safras.map(function (s) {
-        return '<tr data-id="' + s.id + '">' +
-          '<td>' + esc(s.talhao) + '</td>' +
-          '<td>' + esc(s.cultura) + '</td>' +
-          '<td class="num">' + numero(s.area) + '</td>' +
-          '<td>' + esc(s.solo) + '</td>' +
-          '<td>' + esc(s.manejo) + '</td>' +
-          '<td>' + esc(s.observacoes || '-') + '</td>' +
-          '<td><button type="button" class="botao-pequeno" data-acao="remover">Remover</button></td></tr>';
-      }).join('')
-      : '<tr><td colspan="7" class="vazio">Nenhum talhão cadastrado. Use a página Cadastro.</td></tr>';
-    $('total-area').textContent = numero(soma(dados.safras, function (s) { return s.area; }));
+/* Produção: apresenta talhões e remove relações dependentes ao excluir uma safra. */
+iniciar(()=>{
+  function desenhar(){
+    $('prod-caption').textContent='Talhões da '+dados.fazenda;
+    $('lista-safras').innerHTML=dados.safras.map(s=>
+      '<tr data-id="'+s.id+'"><td><strong>'+esc(s.talhao)+'</strong></td><td>'+esc(s.cultura)+'</td><td class="num">'+numero(s.area)+'</td><td>'+esc(s.solo)+'</td><td>'+esc(s.manejo)+'</td><td>'+esc(s.observacoes||'—')+'</td><td>'+botao('remover','Remover')+'</td></tr>').join('')||vazio(7,'Cadastre uma safra para começar.');
+    $('total-area').textContent=numero(soma(dados.safras,s=>s.area));
   }
-
-  aoClicarBotao($('lista-safras'), function (acao, id) {
-    if (acao === 'remover' && confirm('Remover esta safra e os insumos ligados a ela?')) {
-      dados.safras = dados.safras.filter(function (s) { return s.id !== id; });
-      dados.insumos = dados.insumos.filter(function (i) { return i.safraId !== id; });
-      salvar();
-      desenhar();
+  aoClicarBotao($('lista-safras'),(acao,id)=>{
+    if(acao==='remover'&&confirm('Remover esta safra, suas etapas e os insumos ligados a ela?')){
+      alterar(estado=>{
+        estado.safras=estado.safras.filter(s=>s.id!==id);
+        estado.insumos=estado.insumos.filter(i=>i.safraId!==id);
+        if(estado.selecionada===id) estado.selecionada=estado.safras[0]?.id || 0;
+      },desenhar,'Safra removida.');
     }
   });
-
   desenhar();
-}
-
-paginaProducao();
+});

@@ -1,46 +1,76 @@
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ganho Futuro</title>
-    <link rel="stylesheet" href="../css/ganho.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Estime receita, lucro e cenários para sua produção.">
+  <title>Ganho futuro | Safra Viva</title>
+  <link rel="stylesheet" href="../css/app.css">
+  <script src="../java/dados.js" defer></script>
+  <script src="../java/conta-api.js" defer></script>
+  <script src="../java/app.js" defer></script>
+  <script src="../java/ganho.js" defer></script>
 </head>
-<body>
-    <div id="header">
-            <h1>Safra Viva</h1>
-            <img src="../img/campo.svg" alt="Lavoura ao amanhecer">
-            <div id="nav">
-                <a href="home.html">Home</a>
-                <a href="cadastro.html">Cadastro</a>
-                <a href="producao.html">Produção</a>
-                <a href="cronograma.html">Cronograma</a>
-                <a href="pragas.html">Pragas</a>
-                <a href="fertilizantes.html">Fertilizantes</a>
-                <a href="custos.html">Custos</a>
-                <a href="ganho.html" class="ativo">Ganho futuro</a>
-                <a href="maquinario.html">Maquinário</a>
-                <a href="fornecedores.html">Fornecedores</a>
-                >
-            </div>
+<body data-page="ganho">
+  <a class="skip-link" href="#main">Pular para o conteúdo</a>
+  <div class="app-shell">
+    <header id="header" class="sidebar">
+      <a href="home.html" class="brand"><span class="brand-icon" aria-hidden="true">SV</span><span>Safra Viva</span></a>
+      <nav id="nav" aria-label="Navegação principal"><div class="nav-group-label">Painel</div>
+<a href="home.html"><span class="nav-icon" aria-hidden="true">◉</span><span class="nav-label">Visão geral</span></a>
+<div class="nav-group-label">Gestão agrícola</div>
+<a href="cadastro.html"><span class="nav-icon" aria-hidden="true">+</span><span class="nav-label">Cadastro de safra</span></a>
+<a href="producao.html"><span class="nav-icon" aria-hidden="true">▤</span><span class="nav-label">Produção</span></a>
+<a href="cronograma.html"><span class="nav-icon" aria-hidden="true">◷</span><span class="nav-label">Cronograma</span></a>
+<div class="nav-group-label">Insumos</div>
+<a href="pragas.html"><span class="nav-icon" aria-hidden="true">◇</span><span class="nav-label">Defensivos e pragas</span></a>
+<a href="fertilizantes.html"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">Fertilizantes</span></a>
+<div class="nav-group-label">Financeiro</div>
+<a href="custos.html"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Custos</span></a>
+<a href="ganho.html" class="ativo" aria-current="page"><span class="nav-icon" aria-hidden="true">↗</span><span class="nav-label">Ganho futuro</span></a>
+<div class="nav-group-label">Operações</div>
+<a href="maquinario.html"><span class="nav-icon" aria-hidden="true">▣</span><span class="nav-label">Maquinário</span></a>
+<a href="fornecedores.html"><span class="nav-icon" aria-hidden="true">○</span><span class="nav-label">Fornecedores</span></a></nav>
+      <div class="sidebar-footer"><a href="fazendas.html" class="farms-back">← Minhas fazendas</a><p id="conta-nome"></p></div>
+    </header>
+    <div class="workspace">
+      <div class="topbar">
+        <div class="topbar-context">Financeiro <span aria-hidden="true"> / </span> Ganho futuro</div>
+        <div class="farm-topbar-actions">
+          <label for="farm-switch" class="sr-only">Fazenda selecionada</label>
+          <select id="farm-switch" class="campo farm-switch" aria-label="Alterar fazenda" disabled><option>Carregando fazendas…</option></select>
+          <a class="botao botao-limpar farms-mobile-link" href="fazendas.html">Fazendas</a>
+          <span id="connection-status" class="status-pill" aria-live="polite">Conectando…</span>
+          <button type="button" class="botao botao-limpar logout-button" id="sair">Sair</button>
         </div>
- 
-        <div id="main">
- 
-            <section>
-                <h2>Ganho futuro</h2>
-                <div id="ganho-aviso"></div>
+      </div>
+      <main id="main" tabindex="-1">
+        <header class="page-heading"><div><h1>Ganho futuro</h1><p>Estime receita, lucro e cenários para sua produção.</p></div></header>
+        <noscript><p class="msg msg-erro">Ative o JavaScript para usar o sistema.</p></noscript>
+        <div id="app-status" role="status" class="msg" hidden></div>
+        <div id="app-content" hidden>
+<section>
+                <div id="ganho-aviso" role="status"></div>
                 <div id="ganho-conteudo">
                     <form id="form-ganho">
                         <fieldset>
                             <legend>Estimativas da safra</legend>
-                            <label for="sel-safra">Safra</label>
+                            <div class="form-grid">
+<div class="field">
+<label for="sel-safra">Safra</label>
                             <select id="sel-safra" class="campo"></select>
-                            <label for="prod-ha">Produtividade esperada (<span id="ganho-un1"></span> por hectare)</label>
-                            <input type="number" id="prod-ha" class="campo" min="0" step="any">
-                            <label for="preco-un">Preço de venda esperado (R$ por <span id="ganho-un2"></span>)</label>
-                            <input type="number" id="preco-un" class="campo" min="0" step="0.01">
-                        </fieldset>
+                            </div>
+<div class="field">
+<label for="prod-ha">Produtividade esperada (<span id="ganho-un1"></span> por hectare)</label>
+                            <input type="number" id="prod-ha" required class="campo" min="0" step="any" max="1000000000">
+                            </div>
+<div class="field">
+<label for="preco-un">Preço de venda esperado (R$ por <span id="ganho-un2"></span>)</label>
+                            <input type="number" id="preco-un" required class="campo" min="0" step="0.01" max="1000000000">
+                        </div>
+<div class="field full-span"><button type="submit" class="botao">Salvar estimativas</button></div>
+</div>
+</fieldset>
                     </form>
  
                     <h3>Cálculo passo a passo</h3>
@@ -49,29 +79,42 @@
                     <p>Margem de lucro: <meter id="ganho-meter" min="0" max="100" value="0"></meter> <strong id="ganho-margem"></strong></p>
                     <p id="ganho-equilibrio" class="caixa"></p>
  
-                    <div class="tabela">
+                    <div class="tabela tabela-wrap" tabindex="0" role="region" aria-label="Cenários">
                         <table>
                             <caption>Cenários</caption>
-                            <thead><tr><th>Cenário</th><th>Hipótese</th><th class="num">Receita</th><th class="num">Lucro</th><th class="num">Margem</th></tr></thead>
+                            <thead><tr>
+<th scope="col">Cenário</th>
+<th scope="col">Hipótese</th>
+<th class="num" scope="col">Receita</th>
+<th class="num" scope="col">Lucro</th>
+<th class="num" scope="col">Margem</th>
+</tr></thead>
                             <tbody id="ganho-cenarios"></tbody>
                         </table>
                     </div>
  
                     <h3>Todas as safras</h3>
-                    <div class="tabela">
+                    <div class="tabela tabela-wrap" tabindex="0" role="region" aria-label="Lucro projetado por safra">
                         <table>
                             <caption>Lucro projetado por safra</caption>
-                            <thead><tr><th>Safra</th><th class="num">Receita</th><th class="num">Custo</th><th class="num">Lucro</th></tr></thead>
+                            <thead><tr>
+<th scope="col">Safra</th>
+<th class="num" scope="col">Receita</th>
+<th class="num" scope="col">Custo</th>
+<th class="num" scope="col">Lucro</th>
+</tr></thead>
                             <tbody id="ganho-todas"></tbody>
                             <tfoot id="ganho-total"></tfoot>
                         </table>
                     </div>
                 </div>
             </section>
+        
+
         </div>
- 
-        <div id="footer">
-            <p>&copy; 2026 Safra Viva.</p>
-        </div>
+      </main>
+      <footer id="footer"><p>Safra Viva · Gestão agrícola</p></footer>
+    </div>
+  </div>
 </body>
 </html>
