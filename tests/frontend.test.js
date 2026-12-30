@@ -19,9 +19,12 @@ class Elemento {
   constructor(id=''){
     this.id=id;this.value='';this.textContent='';this.hidden=false;this.innerHTML='';
     this.disabled=false;this.validity={valid:true};this.dataset={};this.checked=false;
-    this.classList={toggle(){}};this.handlers={};this.required=false;this.children=[];
+    this.classList={toggle(){}};this.handlers={};this.required=false;this.children=[];this.attributes=new Map();this.focused=false;
   }
-  setAttribute(){}
+  setAttribute(name,value){this.attributes.set(name,String(value));}
+  getAttribute(name){return this.attributes.get(name)||null;}
+  removeAttribute(name){this.attributes.delete(name);}
+  focus(){this.focused=true;}
   addEventListener(evento,fn){(this.handlers[evento]||=[]).push(fn);}
   querySelector(){return null;}
   querySelectorAll(){return [];}
@@ -219,7 +222,15 @@ test('telas de criação de conta, login e cadastro de fazendas usam a API real'
     for(const [,src] of html.matchAll(/<script src="\.\.\/java\/([^"]+)"/g))vm.runInContext(fs.readFileSync(path.join(raiz,'java',src),'utf8'),scope);
     ready.forEach(f=>f());return elems;
   }
-  let e=montar('registro','register');
+  let e=montar('login','welcome');
+  assert.equal(e.get('auth-welcome').hidden,false);
+  assert.equal(e.get('auth-panel').hidden,true);
+  e.get('register-open').trigger('click');
+  assert.equal(e.get('auth-welcome').hidden,true);
+  assert.equal(e.get('auth-panel').hidden,false);
+  assert.equal(e.get('register-name').hidden,false);
+  assert.equal(e.get('register-confirm').hidden,false);
+  assert.equal(e.get('nome').required,true);
   e.get('nome').value='Pedro Teste';e.get('email').value='pedro@example.com';
   e.get('senha').value='SenhaTeste123';e.get('confirmacao').value='Diferente';
   e.get('auth-form').trigger('submit');
@@ -235,7 +246,17 @@ test('telas de criação de conta, login e cadastro de fazendas usam a API real'
   await aguardar(()=>destino.includes('home.html?fazenda='));
   assert.equal((await (await fetchCookie('/api/farms')).json()).farms[0].nome,'Fazenda Norte');
   await fetchCookie('/api/auth/logout',{method:'POST',headers:{'X-Safra-Request':'1'}});
-  destino='';e=montar('login','login');e.get('email').value='pedro@example.com';e.get('senha').value='SenhaTeste123';
+  destino='';e=montar('login','welcome');
+  e.get('login-open').trigger('click');
+  assert.equal(e.get('auth-welcome').hidden,true);
+  assert.equal(e.get('auth-panel').hidden,false);
+  assert.equal(e.get('register-name').hidden,true);
+  assert.equal(e.get('register-confirm').hidden,true);
+  assert.equal(e.get('nome').disabled,true);
+  assert.equal(e.get('confirmacao').disabled,true);
+  assert.equal(e.get('nome').required,false);
+  assert.equal(e.get('senha').minLength,0);
+  e.get('email').value='pedro@example.com';e.get('senha').value='SenhaTeste123';
   e.get('auth-form').trigger('submit');await aguardar(()=>destino.endsWith('fazendas.html'));
   assert.equal((await (await fetchCookie('/api/me')).json()).user.nome,'Pedro Teste');
 });
@@ -329,4 +350,57 @@ test('menu móvel fecha por Escape, fundo e botão; contém o foco e preserva pr
   assert.equal(e.saved.get('safraviva:sidebar-collapsed'),'true');
   e.resize(true);assert.equal(e.header.inert,true);
   assert.equal(backdrop.hidden,true);
+});
+
+test('apresentação de acesso: abre apenas o modo escolhido e volta sem navegar ou manter senha',async()=>{
+  function montar(inicial){
+    const html=fs.readFileSync(path.join(raiz,'html','login.html'),'utf8');
+    const elems=new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>[m[1],new Elemento(m[1])]));
+    const calls=[];let pronta,redirects=0;
+    const body={dataset:{auth:inicial}};
+    const scope=vm.createContext({document:{body,getElementById:id=>elems.get(id),addEventListener:(e,f)=>{pronta=f;}},
+      protegerVolta(){},contaApi:async(endpoint)=>{calls.push(endpoint);throw new Error('Sem sessão');},
+      location:{replace(){redirects++;}}});
+    vm.runInContext(fs.readFileSync(path.join(raiz,'java','autenticacao.js'),'utf8'),scope);pronta();
+    return {el:id=>elems.get(id),body,calls,redirections:()=>redirects};
+  }
+  const e=montar('welcome'),el=e.el;
+  assert.equal(el('auth-welcome').hidden,false);
+  assert.equal(el('auth-panel').hidden,true);
+  assert.equal(e.body.dataset.auth,'welcome');
+  el('auth-form').trigger('submit');
+  assert.deepEqual(e.calls,['/api/me']);
+  el('login-open').trigger('click');
+  assert.equal(el('auth-panel').hidden,false);
+  assert.equal(el('auth-welcome').hidden,true);
+  assert.equal(el('register-name').hidden,true);
+  assert.equal(el('register-confirm').hidden,true);
+  assert.equal(el('email').focused,true);
+  assert.equal(el('senha').getAttribute('autocomplete'),'current-password');
+  el('senha').value='Senha123456';el('mostrar-senha').trigger('click');
+  assert.equal(el('senha').type,'text');
+  el('auth-back').trigger('click');
+  assert.equal(el('auth-panel').hidden,true);
+  assert.equal(el('auth-welcome').hidden,false);
+  assert.equal(el('senha').value,'');
+  assert.equal(el('senha').type,'password');
+  assert.equal(el('login-open').focused,true);
+  el('register-open').trigger('click');
+  assert.equal(e.body.dataset.auth,'register');
+  assert.equal(el('register-name').hidden,false);
+  assert.equal(el('register-confirm').hidden,false);
+  assert.equal(el('nome').disabled,false);
+  assert.equal(el('confirmacao').required,true);
+  assert.equal(el('senha').minLength,10);
+  assert.equal(el('senha').getAttribute('autocomplete'),'new-password');
+  assert.equal(el('senha').getAttribute('aria-describedby'),'senha-ajuda');
+  el('auth-back').trigger('click');el('login-open').trigger('click');
+  assert.equal(el('nome').disabled,true);
+  assert.equal(el('confirmacao').required,false);
+  assert.equal(el('senha').getAttribute('aria-describedby'),null);
+  assert.deepEqual(e.calls,['/api/me']);
+  assert.equal(e.redirections(),0);
+  const legado=montar('register');
+  assert.equal(legado.el('auth-panel').hidden,false);
+  assert.equal(legado.el('register-name').hidden,false);
 });

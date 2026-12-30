@@ -14,7 +14,7 @@ O frontend continua em **HTML, CSS e JavaScript puro**, sem necessidade de Node.
 | `css/app.css` | Identidade visual compartilhada e componentes responsivos, sob a responsabilidade de UI/UX. |
 | `java/dados.js` | Modelos de exemplo, funções de cálculo e formatação, estado em memória. |
 | `java/conta-api.js` | Cliente HTTP compartilhado, cabeçalho de proteção, cookie da sessão e logout. |
-| `java/autenticacao.js` | Formulários de login e cadastro, validação de confirmação de senha e feedback. |
+| `java/autenticacao.js` | Apresentação inicial e alternância de login/cadastro na mesma página, validação de confirmação de senha e feedback. |
 | `java/navegacao.js` | Menu lateral recolhível, preferência visual local e navegação móvel com gerenciamento de foco. |
 | `java/fazendas.js` | Lista de fazendas do usuário, criação de propriedade e navegação. |
 | `java/app.js` | Contexto explícito da fazenda, carregamento da API, revisão, seletor de propriedades e utilitários. |
@@ -30,7 +30,7 @@ O frontend continua em **HTML, CSS e JavaScript puro**, sem necessidade de Node.
 
 ## 3. Fluxo da aplicação
 
-1. O usuário cria uma conta em registro.html ou entra em login.html. A sessão fica num cookie HttpOnly emitido pelo servidor.
+1. O usuário abre login.html e escolhe Entrar ou Criar conta. O formulário escolhido aparece na mesma página; registro.html continua aceito como acesso direto ao cadastro. A sessão fica num cookie HttpOnly emitido pelo servidor.
 2. Em fazendas.html, são exibidas exclusivamente propriedades retornadas pela API para a conta atual.
 3. O cadastro POST /api/farms cria uma propriedade vazia e abre home.html?fazenda=ID.
 4. Cada módulo carrega a fazenda explícita na URL; links passam esse mesmo contexto. O seletor no topo permite trocar de propriedade e o link Minhas fazendas retorna à lista.
@@ -92,4 +92,4 @@ Em Node.js 18 ou superior:
 node --test tests/frontend.test.js
 ```
 
-A suíte de seis testes verifica cálculos, ciclo curto, escape de HTML, execução dos scripts dos dez módulos agrícolas em DOM simulado, operações sobre a API real e SQLite temporário, revisão concorrente, autenticação, cadastro de fazendas, isolamento entre propriedades e os estados do menu lateral no desktop e no celular. Não instala dependências. O navegador Chromium não estava disponível no ambiente de desenvolvimento, portanto esses testes não equivalem a uma verificação visual ou a todos os comportamentos nativos dos controles de navegador. A inspeção manual em desktop e celular permanece recomendada.
+A suíte de sete testes verifica cálculos, ciclo curto, escape de HTML, execução dos scripts dos dez módulos agrícolas em DOM simulado, operações sobre a API real e SQLite temporário, revisão concorrente, autenticação, cadastro de fazendas, isolamento entre propriedades, os estados do menu lateral no desktop e no celular, e a alternância dos formulários de acesso sem navegação. Não instala dependências. O navegador Chromium não estava disponível no ambiente de desenvolvimento, portanto esses testes não equivalem a uma verificação visual ou a todos os comportamentos nativos dos controles de navegador. A inspeção manual em desktop e celular permanece recomendada.

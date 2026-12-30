@@ -66,7 +66,7 @@ Os aprimoramentos de UX são decisões de design com base na estrutura fornecida
 
 ## Refinamento de frontend
 
-- Login e cadastro usam um painel de apresentação com linhas de cultivo feitas em CSS, verde natural e formulário branco; nenhuma biblioteca, imagem externa ou fonte remota foi adicionada.
+- A tela de acesso usa uma apresentação centralizada com linhas de cultivo feitas em CSS, verde natural e botões Entrar e Criar conta. Apenas o formulário escolhido aparece na mesma página, sobre um painel branco; Voltar restaura a apresentação e limpa a senha. Nenhuma biblioteca, imagem externa ou fonte remota foi adicionada.
 - O botão de menu no topo recolhe a barra lateral para uma faixa de ícones no desktop. A escolha é mantida no navegador quando o usuário troca de módulo ou recarrega a página.
 - Em até 740 px, o mesmo botão abre o menu lateral deslizando da esquerda; fechar pelo botão, pelo fundo ou por Escape devolve o foco ao controle de menu. Enquanto aberto, o conteúdo principal fica inativo para evitar interações acidentais.
 - O login continua usando a API de autenticação original. As mudanças são exclusivamente no frontend.

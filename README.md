@@ -13,7 +13,7 @@ Sistema local de gestão agrícola. A versão 3.0 preserva os dez módulos da ve
 
    Se o comando não funcionar, tente `py -3 server.py`. No macOS/Linux, utilize `python3 server.py`.
 3. Abra **http://127.0.0.1:8000/** no navegador.
-4. Clique em **Criar conta** e informe nome, e-mail e senha (mínimo de 10 caracteres).
+4. Na apresentação inicial, clique em **Entrar** ou **Criar conta**. O formulário escolhido será exibido na mesma página. Para criar uma conta, informe nome, e-mail e senha (mínimo de 10 caracteres).
 5. Na tela **Minhas fazendas**, cadastre sua primeira propriedade. Você pode voltar a essa tela e cadastrar tantas propriedades quanto precisar.
 6. Abra a fazenda desejada. O menu superior permite alternar de fazenda sem misturar os dados.
 7. Clique em **Sair** para encerrar a sessão. Para encerrar o servidor, use Ctrl+C no terminal.
@@ -33,7 +33,7 @@ Não abra o HTML diretamente nem execute somente o Live Server: o aplicativo dep
 
 ## Interface e menu lateral
 
-- Login e cadastro com visual verde natural e branco, responsivos e sem frameworks.
+- Apresentação inicial centralizada com os botões Entrar e Criar conta, sem campos visíveis até a escolha. Os dois formulários abrem na mesma página; Voltar retorna à apresentação. Visual verde natural e branco, responsivo e sem frameworks.
 - No computador, clique no botão de menu no cabeçalho para recolher ou expandir a barra lateral; a preferência é lembrada no navegador.
 - No celular, o menu abre pela esquerda e fecha pelo botão, pelo fundo ou pela tecla Escape.
 
